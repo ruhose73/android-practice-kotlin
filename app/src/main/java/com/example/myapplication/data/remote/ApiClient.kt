@@ -7,7 +7,12 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 object ApiClient {
 
     // Эмулятор + `adb reverse tcp:5000 tcp:5000`. Без adb reverse — "http://10.0.2.2:5000/"
-    private const val BASE_URL = "http://localhost:5000/"
+    const val BASE_URL = "http://localhost:5000/"
+
+    fun mediaUrl(path: String?): String? = path
+        ?.takeIf { it.isNotBlank() }
+        ?.let { BASE_URL.trimEnd('/') +  '/' + it.trimStart('/')}
+
 
     private val json = Json { ignoreUnknownKeys = true }
 
