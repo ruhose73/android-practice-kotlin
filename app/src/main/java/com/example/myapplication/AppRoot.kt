@@ -1,5 +1,8 @@
 package com.example.myapplication
 
+import android.content.pm.LauncherApps
+import android.net.Uri
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -22,15 +25,20 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.myapplication.data.MockData
+import com.example.myapplication.playback.PlaybackViewModel
+import com.example.myapplication.ui.components.MiniPlayer
 import com.example.myapplication.ui.components.UiStateContent
 import com.example.myapplication.ui.screens.HomeScreen
 import com.example.myapplication.ui.screens.HomeViewModel
@@ -50,19 +58,42 @@ object Routes {
     const val SEARCH = "search"
     const val LIBRARY = "library"
     const val PLAYLIST = "playlist/{playlistId}"
-    const val SONG = "song/{songId}"
+    const val SONG = "song/{songId}?playlistId={playlistId}"
+
+    const val NOW_PLAYING = "now-playing"
 
     fun playlist(id: String) = "playlist/$id"
-    fun song(id: String) = "song/$id"
+    fun song(id: String, playlistId: String? = null) = "song/${Uri.encode(id)}" +
+            (playlistId?.let { "?playlistId=${Uri.encode(it)}" } ?: "")
 }
 
 @Composable
 fun AppRoot(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    val playback: PlaybackViewModel = viewModel()
+    val playbackState by playback.state.collectAsState()
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val isPlayerScreen = currentRoute == Routes.SONG || currentRoute == Routes.NOW_PLAYING
 
     Scaffold(
         modifier = modifier,
-        bottomBar = { BottomBar(navController) }
+        bottomBar = {
+            Column {
+                if (playbackState.song != null && !isPlayerScreen) {
+                    MiniPlayer(
+                        state = playbackState,
+                        onOpen = {
+                            navController.navigate(Routes.NOW_PLAYING) { launchSingleTop = true }
+                        },
+                        onPlayPause = playback::playPause,
+                        onSeek = playback::seekTo,
+                        onPrevious = playback::previous,
+                        onNext = playback::next
+                    )
+                }
+                BottomBar(navController)
+            }
+        }
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -112,16 +143,32 @@ fun AppRoot(modifier: Modifier = Modifier) {
                     PlaylistScreen(
                         playlist = playlist,
                         onSongClick = { song ->
-                            navController.navigate(Routes.song(song.id))
+                            navController.navigate(Routes.song(song.id, playlist.id))
                         }
                     )
                 }
             }
-            composable(Routes.SONG) {
+
+            composable(Routes.NOW_PLAYING) {
+                SongPlayer(playback)
+            }
+
+            composable(Routes.SONG,
+                arguments = listOf(navArgument("playlistId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                })) { entry->
                 val viewModel: SongViewModel = viewModel()
                 val state by viewModel.state.collectAsState()
-                UiStateContent(state = state, onRetry = viewModel::load) { song ->
-                    SongPlayer(song = song)
+                UiStateContent(state = state, onRetry = viewModel::load) { songs ->
+                    LaunchedEffect(playbackState.connected, songs) {
+                        if (playbackState.connected && !viewModel.selectionHandled) {
+                            playback.select(songs, checkNotNull(entry.arguments?.getString("songId")))
+                            viewModel.selectionHandled = true
+                        }
+                    }
+                    SongPlayer(playback)
                 }
             }
         }
