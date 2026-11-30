@@ -40,6 +40,7 @@ import com.example.myapplication.ui.screens.PlaylistScreen
 import com.example.myapplication.ui.screens.PlaylistViewModel
 import com.example.myapplication.ui.screens.SearchScreen
 import com.example.myapplication.ui.screens.SearchViewModel
+import com.example.myapplication.ui.screens.SongPlayer
 import com.example.myapplication.ui.screens.SongScreen
 import com.example.myapplication.ui.screens.SongViewModel
 
@@ -120,7 +121,7 @@ fun AppRoot(modifier: Modifier = Modifier) {
                 val viewModel: SongViewModel = viewModel()
                 val state by viewModel.state.collectAsState()
                 UiStateContent(state = state, onRetry = viewModel::load) { song ->
-                    SongScreen(song = song)
+                    SongPlayer(song = song)
                 }
             }
         }

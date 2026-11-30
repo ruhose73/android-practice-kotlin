@@ -41,10 +41,10 @@ fun SongRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
 
-            Box(
-                modifier = Modifier.size(48.dp)
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(Color(song.coverColor))
+            CoverArt(
+                coverUrl = song.coverUrl,
+                coverColor = song.coverColor,
+                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(4.dp))
             )
 
             Column (modifier = Modifier.weight(1f)) {

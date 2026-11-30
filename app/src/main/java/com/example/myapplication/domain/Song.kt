@@ -8,4 +8,6 @@ data class Song(
     val artist: String,
     val duration: String,
     val coverColor: Long,
+    val audioUrl: String? = null,
+    val coverUrl:  String? = null
 )
