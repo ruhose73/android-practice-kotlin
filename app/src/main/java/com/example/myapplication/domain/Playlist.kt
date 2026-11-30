@@ -8,5 +8,6 @@ data class Playlist(
     val title: String,
     val subtitle: String,
     val coverColor: Long,
-    val songs: List<Song> = emptyList()
+    val songs: List<Song> = emptyList(),
+    val coverUrl:  String? = null
 )

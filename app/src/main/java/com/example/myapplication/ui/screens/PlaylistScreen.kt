@@ -10,17 +10,21 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.domain.Playlist
+import com.example.myapplication.ui.components.CoverArt
 import com.example.myapplication.ui.components.PreviewWrapper
 import com.example.myapplication.ui.components.SongRow
 
@@ -37,10 +41,11 @@ fun PlaylistScreen (
         item {
 
             Column(modifier = Modifier.padding(16.dp)) {
-                Box(
-                    modifier = Modifier.fillMaxWidth()
-                        .height(240.dp)
-                        .background(Color(playlist.coverColor))
+
+                CoverArt(
+                    coverUrl = playlist.coverUrl ?: playlist.songs.firstOrNull {!it.coverUrl.isNullOrBlank()}?.coverUrl,
+                    coverColor = playlist.coverColor,
+                    modifier = Modifier.fillMaxWidth().height(240.dp)
                 )
 
                 Text(
@@ -56,7 +61,6 @@ fun PlaylistScreen (
                     modifier = Modifier.padding(4.dp)
                 )
             }
-
         }
 
         items(playlist.songs, key = {it.id}) { song ->

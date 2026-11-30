@@ -32,11 +32,13 @@ fun PlaylistCard(
             .width(160.dp)
             .clickable(onClick = onClick)
     ) {
-        Box(
-            modifier = Modifier.size(160.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .background(Color(playlist.coverColor))
+
+        CoverArt(
+            coverUrl = playlist.coverUrl ?: playlist.songs.firstOrNull {!it.coverUrl.isNullOrBlank()}?.coverUrl,
+            coverColor = playlist.coverColor,
+            modifier = Modifier.size(160.dp).clip(RoundedCornerShape(8.dp))
         )
+
 
         Text(
             text = playlist.title,
