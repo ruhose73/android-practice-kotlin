@@ -21,6 +21,8 @@ import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
@@ -69,6 +71,10 @@ fun SongScreen(
     onSeek: (Long) -> Unit = {},
     onPlayPause: () -> Unit = {},
     onRetry: () -> Unit = {},
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
+    onPrevious: () -> Unit = {},
+    onNext: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var scrubPositionMs by remember(song.id) { mutableStateOf<Float?>(null) }
@@ -166,9 +172,13 @@ fun SongScreen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+
+            IconButton(onClick = onPrevious, enabled = hasPrevious) {
+                Icon(Icons.Rounded.SkipPrevious, contentDescription = "Предыдущая песня")
+            }
             IconButton(onClick = { onSeek(positionMs - 10_000) }, enabled = seekEnabled) {
                 Icon(Icons.Rounded.Replay10, contentDescription = "Назад на 10 секунд", modifier = Modifier.size(32.dp))
             }
@@ -185,6 +195,9 @@ fun SongScreen(
             }
             IconButton(onClick = { onSeek(positionMs + 10_000) }, enabled = seekEnabled) {
                 Icon(Icons.Rounded.Forward10, contentDescription = "Вперёд на 10 секунд", modifier = Modifier.size(32.dp))
+            }
+            IconButton(onClick = onNext, enabled = hasNext) {
+                Icon(Icons.Rounded.SkipNext, contentDescription = "Следующая песня")
             }
         }
 
